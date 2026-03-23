@@ -1,0 +1,3462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlueProm v2.06i - Generador de Prompts Claude 4.5 (iOS Compatible)</title>
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'><rect width='32' height='32' rx='6' fill='%231e3a8a'/><rect x='10' y='10' width='12' height='12' rx='1.5' fill='none' stroke='%2360a5fa' stroke-width='2'/><line x1='6' y1='12' x2='10' y2='12' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round'/><line x1='6' y1='16' x2='10' y2='16' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round'/><line x1='6' y1='20' x2='10' y2='20' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round'/><line x1='22' y1='12' x2='26' y2='12' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round'/><line x1='22' y1='16' x2='26' y2='16' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round'/><line x1='22' y1='20' x2='26' y2='20' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round'/><circle cx='16' cy='16' r='2' fill='%2360a5fa'/></svg>">
+  <style>
+    /* =========================================================================
+       VARIABLES CSS
+       ========================================================================= */
+    :root {
+      /* Gradientes de fondo */
+      --bg-gradient-start: #0a1f44;
+      --bg-gradient-end: #1e3a8a;
+
+      /* Superficies */
+      --card-bg: #1e293b;
+      --block-bg: #243b6b;
+      --surface: #0f172a;
+      --surface-hover: #020617;
+
+      /* Texto */
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-placeholder: #64748b;
+
+      /* Acentos */
+      --accent: #2563eb;
+      --accent-light: #3b82f6;
+      --accent-dark: #1e40af;
+
+      /* Estados */
+      --success: #34d399;
+      --warning: #facc15;
+      --error: #f87171;
+      --info: #60a5fa;
+
+      /* Bordes */
+      --border: rgba(148, 163, 184, 0.35);
+      --border-hover: rgba(148, 163, 184, 0.6);
+
+      /* Efectos */
+      --radius: 10px;
+      --radius-small: 6px;
+      --shadow-soft: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --shadow-strong: 0 14px 30px rgba(15, 23, 42, 0.7);
+
+      /* Colores por perfil - IBM Carbon inspired palette */
+      --color-financial: #fbbf24;
+      --color-writing: #8b5cf6;
+      --color-data: #ec4899;
+      --color-science: #06b6d4;
+      --color-creative: #ef4444;
+      --color-legal: #f97316;
+      --color-code: #22d3ee;
+      --color-lifestyle: #34d399;
+      
+      /* Color del perfil actual (se actualiza dinámicamente) */
+      --current-profile-color: #60a5fa;
+
+      /* Transiciones */
+      --transition-fast: 0.15s ease;
+      --transition-standard: 0.25s ease;
+    }
+
+    /* =========================================================================
+       RESET Y BASE
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+      background: linear-gradient(180deg, var(--bg-gradient-start), var(--bg-gradient-end));
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 1rem;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* =========================================================================
+       LAYOUT PRINCIPAL
+       ========================================================================= */
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* =========================================================================
+       HEADER
+       ========================================================================= */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .header-main h1 {
+      margin: 0;
+      color: #ffffff;
+      font-size: clamp(1.5rem, 4vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 1.5rem 0;
+      color: var(--text-muted);
+      font-size: clamp(0.875rem, 2vw, 0.95rem);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    /* Botón info */
+    .info-button {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: all var(--transition-fast);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .info-button:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .info-button svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Tooltip info */
+    .info-wrapper {
+      position: relative;
+    }
+
+    .info-tooltip {
+      position: absolute;
+      right: 0;
+      top: 38px;
+      background-color: var(--surface-hover);
+      border-radius: var(--radius-small);
+      padding: 0.875rem 1rem;
+      max-width: 280px;
+      box-shadow: var(--shadow-strong);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      z-index: 1000;
+      display: none;
+      animation: fadeInDown 0.2s ease;
+    }
+
+    .info-tooltip.active {
+      display: block;
+    }
+
+    .info-tooltip strong {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 0.375rem;
+      color: var(--info);
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================================================
+       SCREENS & TRANSITIONS
+       ========================================================================= */
+    .screen {
+      transition: opacity var(--transition-standard), transform var(--transition-standard);
+    }
+
+    .screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      visibility: hidden;
+      max-height: 0;
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+    }
+
+    .screen.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      visibility: visible;
+      max-height: none;
+    }
+
+    /* =========================================================================
+       TARJETAS DE PERFILES
+       ========================================================================= */
+    .profiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .profiles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 500px) {
+      .profiles-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .profile-card {
+      background-color: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1rem;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: currentColor;
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+
+    .profile-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-strong);
+      background-color: var(--surface-hover);
+      border-color: currentColor;
+    }
+
+    .profile-card:hover::before {
+      opacity: 1;
+    }
+
+    .profile-card[data-profile="financial"] { color: var(--color-financial); }
+    .profile-card[data-profile="writing"] { color: var(--color-writing); }
+    .profile-card[data-profile="data"] { color: var(--color-data); }
+    .profile-card[data-profile="science"] { color: var(--color-science); }
+    .profile-card[data-profile="creative"] { color: var(--color-creative); }
+    .profile-card[data-profile="legal"] { color: var(--color-legal); }
+    .profile-card[data-profile="code"] { color: var(--color-code); }
+    .profile-card[data-profile="lifestyle"] { color: var(--color-lifestyle); }
+
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding-right: 5.5rem; /* Más espacio para el badge */
+    }
+
+    .profile-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .profile-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .profile-desc {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Badge de complejidad */
+    .complexity-badge {
+      position: absolute;
+      top: 0.625rem;
+      right: 0.625rem;
+      font-size: 0.625rem;
+      padding: 0.125rem 0.375rem;
+      border-radius: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    .complexity-basic { background: rgba(52, 211, 153, 0.2); color: #34d399; }
+    .complexity-intermediate { background: rgba(251, 191, 36, 0.2); color: #fbbf24; }
+    .complexity-advanced { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+    /* =========================================================================
+       FORMULARIO DE CAMPOS
+       ========================================================================= */
+    .block {
+      background-color: var(--block-bg);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    
+    /* Tinte del color del perfil en bloques cuando hay perfil seleccionado */
+    #screenForm[data-profile] .block {
+      border-left: 3px solid var(--current-profile-color);
+    }
+    
+    /* Tintes específicos por perfil - Aumentados al 20% para mayor visibilidad */
+    #screenForm[data-profile="financial"] .block {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.20), var(--block-bg));
+    }
+    #screenForm[data-profile="writing"] .block {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.20), var(--block-bg));
+    }
+    #screenForm[data-profile="data"] .block {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.20), var(--block-bg));
+    }
+    #screenForm[data-profile="science"] .block {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.20), var(--block-bg));
+    }
+    #screenForm[data-profile="creative"] .block {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.20), var(--block-bg));
+    }
+    #screenForm[data-profile="legal"] .block {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.20), var(--block-bg));
+    }
+    #screenForm[data-profile="code"] .block {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.20), var(--block-bg));
+    }
+    #screenForm[data-profile="lifestyle"] .block {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.20), var(--block-bg));
+    }
+
+    .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .profile-info h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--current-profile-color);
+      margin: 0 0 0.25rem 0;
+      text-shadow: 0 0 8px currentColor;
+    }
+
+    .profile-info p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Warning box */
+    .warning-box {
+      background-color: rgba(251, 191, 36, 0.1);
+      border-left: 3px solid var(--warning);
+      padding: 0.75rem 0.875rem;
+      border-radius: var(--radius-small);
+      font-size: 0.8125rem;
+      color: #fde68a;
+      margin-top: 0.875rem;
+      line-height: 1.5;
+      display: none;
+    }
+    
+    /* Warning box - Fallbacks iOS <15.4 (color-mix no soportado) */
+    #screenForm[data-profile="financial"] .warning-box.active {
+      background: rgba(251, 191, 36, 0.15);
+      border-left: 3px solid #fbbf24;
+      color: var(--text-main);
+    }
+    
+    #screenForm[data-profile="writing"] .warning-box.active {
+      background: rgba(139, 92, 246, 0.15);
+      border-left: 3px solid #8b5cf6;
+      color: var(--text-main);
+    }
+    
+    #screenForm[data-profile="data"] .warning-box.active {
+      background: rgba(236, 72, 153, 0.15);
+      border-left: 3px solid #ec4899;
+      color: var(--text-main);
+    }
+    
+    #screenForm[data-profile="science"] .warning-box.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-left: 3px solid #06b6d4;
+      color: var(--text-main);
+    }
+    
+    #screenForm[data-profile="creative"] .warning-box.active {
+      background: rgba(239, 68, 68, 0.15);
+      border-left: 3px solid #ef4444;
+      color: var(--text-main);
+    }
+    
+    #screenForm[data-profile="legal"] .warning-box.active {
+      background: rgba(249, 115, 22, 0.15);
+      border-left: 3px solid #f97316;
+      color: var(--text-main);
+    }
+    
+    #screenForm[data-profile="code"] .warning-box.active {
+      background: rgba(34, 211, 238, 0.15);
+      border-left: 3px solid #22d3ee;
+      color: var(--text-main);
+    }
+    
+    #screenForm[data-profile="lifestyle"] .warning-box.active {
+      background: rgba(52, 211, 153, 0.15);
+      border-left: 3px solid #34d399;
+      color: var(--text-main);
+    }
+    
+    /* Progressive enhancement para navegadores modernos (iOS 15.4+, Chrome 111+) */
+    @supports (background: color-mix(in srgb, red, blue)) {
+      #screenForm[data-profile] .warning-box.active {
+        background: color-mix(in srgb, var(--current-profile-color) 15%, transparent); transparent);
+        border-left: 3px solid var(--current-profile-color);
+      }
+    }
+
+    .warning-box.active {
+      display: block;
+      animation: fadeInDown 0.3s ease;
+    }
+
+    /* Campo individual */
+    .field-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .field-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background-color: rgba(15, 23, 42, 0.6);
+      border: 1px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .field-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+    }
+
+    .field-label {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .required-badge {
+      font-size: 0.625rem;
+      padding: 0.125rem 0.375rem;
+      border-radius: 3px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+    }
+
+    /* Inputs y textareas */
+    input, textarea, select {
+      width: 100%;
+      padding: 0.75rem 0.875rem;
+      border-radius: var(--radius-small);
+      border: 2px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text-main);
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: all var(--transition-fast);
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background-color: var(--card-bg);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--text-placeholder);
+    }
+
+    textarea {
+      min-height: 90px;
+    }
+
+    textarea.large {
+      min-height: 120px;
+    }
+
+    textarea.output {
+      min-height: 300px;
+      font-family: 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', monospace;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      background-color: #020617;
+      border: 2px solid var(--border);
+    }
+
+    /* Hints */
+    .field-hints {
+      margin-top: 0.375rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .field-hints li {
+      margin-left: 1rem;
+      margin-bottom: 0.125rem;
+    }
+
+    /* =========================================================================
+       BOTONES
+       ========================================================================= */
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    /* =========================================================================
+       BOTONES
+       ========================================================================= */
+    .advanced-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      background: rgba(255, 255, 255, 0.10);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-small);
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .advanced-toggle:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .advanced-toggle svg {
+      transition: transform var(--transition-fast);
+    }
+
+    .advanced-toggle.expanded svg {
+      transform: rotate(180deg);
+    }
+
+    .advanced-fields {
+      display: none;
+      overflow: hidden;
+    }
+
+    .advanced-fields.expanded {
+      display: block;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    button, .btn {
+      padding: 0.875rem 1.25rem;
+      border: none;
+      border-radius: var(--radius-small);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex: 1 1 auto;
+      min-width: 140px;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text-main);
+      border: 2px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+      border-color: var(--border-hover);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-main);
+      border-color: var(--accent);
+      background-color: rgba(37, 99, 235, 0.05);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #0f172a;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #2dd4bf;
+      transform: translateY(-2px);
+    }
+
+    button svg, .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       MENSAJES
+       ========================================================================= */
+    .message-container {
+      margin-bottom: 1rem;
+      min-height: 0;
+    }
+
+    .message {
+      padding: 0.875rem 1rem;
+      border-radius: var(--radius-small);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      animation: slideInTop 0.3s ease;
+    }
+
+    .message svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .message-success {
+      background-color: rgba(52, 211, 153, 0.15);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--success);
+    }
+
+    .message-error {
+      background-color: rgba(248, 113, 113, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: var(--error);
+    }
+
+    .message-warning {
+      background-color: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: var(--warning);
+    }
+
+    .message-info {
+      background-color: rgba(96, 165, 250, 0.15);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      color: var(--info);
+    }
+
+    @keyframes slideInTop {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* =========================================================================
+       VALIDACIONES
+       ========================================================================= */
+    .validation-messages {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .validation-item {
+      font-size: 0.8125rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-small);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .validation-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      margin-top: 0.125rem;
+    }
+
+    .validation-error {
+      background-color: rgba(248, 113, 113, 0.1);
+      color: var(--error);
+      border-left: 3px solid var(--error);
+    }
+
+    .validation-warning {
+      background-color: rgba(251, 191, 36, 0.1);
+      color: var(--warning);
+      border-left: 3px solid var(--warning);
+    }
+
+    .validation-info {
+      background-color: rgba(96, 165, 250, 0.1);
+      color: var(--info);
+      border-left: 3px solid var(--info);
+    }
+
+    /* =========================================================================
+       OUTPUT SECTION
+       ========================================================================= */
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .output-header h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .output-meta {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* =========================================================================
+       FOOTER
+       ========================================================================= */
+    .app-footer {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 600px) {
+      body {
+        padding: 0.75rem;
+      }
+
+      .block {
+        padding: 1rem;
+      }
+
+      .button-row {
+        flex-direction: column;
+      }
+
+      button, .btn {
+        min-width: 100%;
+      }
+
+      .output-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    /* =========================================================================
+       UTILIDADES
+       ========================================================================= */
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-main">
+        <h1>BlueProm v2.06i</h1>
+        <p class="subtitle">Generador de prompts optimizados para Claude 4.5</p>
+      </div>
+      <div class="header-actions">
+        <div class="info-wrapper">
+          <button class="info-button" type="button" onclick="toggleInfo()" aria-label="Información">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="9" stroke-width="1.6"/>
+              <path d="M12 17v-5" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="12" cy="8" r="0.9" fill="currentColor"/>
+            </svg>
+          </button>
+          <div id="infoTooltip" class="info-tooltip">
+            <strong>BlueProm v2.06i</strong>
+            Autor: Pablo I. Fernández<br>
+            Versión: 2.06i (2026-03-23)<br>
+            iOS Compatible: 12.0+<br><br>
+            Optimizado para Claude 4.5 con técnicas avanzadas: extended thinking, prompt caching, y templates específicos por perfil.
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SELECTOR DE PERFILES -->
+    <div id="screenProfiles" class="screen visible">
+      <div class="profiles-grid" id="profilesGrid">
+        <!-- Generado dinámicamente -->
+      </div>
+
+      <div style="margin-top: 0.75rem; padding: 0.625rem 0.875rem; background: rgba(15, 23, 42, 0.4); border-radius: 6px; font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
+        <strong style="color: var(--text-main); font-size: 0.8125rem;">Niveles de complejidad:</strong><br>
+        <span style="color: #34d399;">●</span> <strong>BASIC:</strong> Tareas simples, respuestas directas<br>
+        <span style="color: #fbbf24;">●</span> <strong>INTERMEDIATE:</strong> Análisis moderado, contexto adicional<br>
+        <span style="color: #ef4444;">●</span> <strong>ADVANCED:</strong> Razonamiento profundo, metodología rigurosa
+      </div>
+    </div>
+
+    <!-- SCREEN 2: FORMULARIO DE CAMPOS -->
+    <div id="screenForm" class="screen hidden">
+      <!-- Header del perfil -->
+      <div class="block">
+        <div class="block-header">
+          <div class="profile-info">
+            <h2 id="currentProfileTitle"></h2>
+            <p id="currentProfileDesc"></p>
+          </div>
+          <button class="btn-ghost" type="button" onclick="goBack()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Cambiar perfil
+          </button>
+        </div>
+        <div id="warningBox" class="warning-box"></div>
+      </div>
+
+      <!-- Contenedor de campos dinámicos -->
+      <div id="fieldsContainer"></div>
+
+      <!-- Output -->
+      <div class="block">
+        <div class="output-header">
+          <h3>Prompt generado</h3>
+        </div>
+
+        <div id="messageContainer" class="message-container"></div>
+
+        <div class="block">
+          <button class="btn-primary" type="button" onclick="generatePrompt()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Generar prompt
+          </button>
+        </div>
+
+        <textarea id="outputPrompt" class="output" readonly></textarea>
+
+        <div class="button-row">
+          <button class="btn-success" type="button" onclick="copyPrompt()" id="copyButton">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Copiar
+          </button>
+          <button class="btn-secondary" type="button" onclick="clearForm()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Limpiar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>BlueProm v2.06i (Build 20260323) | iOS 12.0+ Compatible | © 2026</p>
+    </footer>
+  </div>
+
+
+  <!-- SCRIPT: Configuración de perfiles -->
+  <script>
+// ============================================================================
+// BLUEPROM V2 - CONFIGURACIÓN DE PERFILES
+// Optimizado para Claude 4.5 (Enero 2026)
+// ============================================================================
+
+// MAPEOS Y CONSTANTES
+const SCOPE_DESCRIPTIONS = {
+  fed: "Federal Reserve (Fed) y política monetaria estadounidense",
+  bce: "Banco Central Europeo (BCE) y política monetaria europea",
+  "global-central": "bancos centrales globales y coordinación monetaria internacional",
+  geopolitical: "geopolítica, conflictos y su impacto en mercados",
+  markets: "mercados financieros, trading y dinámicas de precio",
+  corporate: "análisis empresarial, fundamentals y valoración",
+  macro: "macroeconomía global, ciclos y tendencias estructurales",
+  commodities: "commodities, materias primas y mercados de recursos"
+};
+
+const TIMEFRAME_DESCRIPTIONS = {
+  immediate: "próximos días",
+  short: "1-3 meses",
+  medium: "3-12 meses",
+  long: "1+ años"
+};
+
+const PROFILES_CONFIG = {
+
+  // ========================================================================
+  // PERFIL 1: FINANZAS & MERCADOS (MÁXIMA POTENCIA)
+  // ========================================================================
+  financial: {
+    meta: {
+      id: "financial",
+      title: "Finanzas & Mercados",
+      desc: "Análisis riguroso de mercados, política monetaria, macroeconomía y eventos financieros.",
+      icon: `<svg viewBox="0 0 24 24" fill="none">
+        <path d="M4 20h16" stroke-width="1.7" stroke-linecap="round"/>
+        <rect x="6" y="11" width="2.5" height="7" rx="0.6" />
+        <rect x="10.5" y="8" width="2.5" height="10" rx="0.6" />
+        <rect x="15" y="5" width="2.5" height="13" rx="0.6" />
+      </svg>`,
+      color: "#fbbf24",
+      warning: "CRÍTICO: Esta herramienta genera análisis informativos, NO recomendaciones de inversión. Los resultados pueden contener errores. SIEMPRE verifica fuentes y consulta profesionales antes de tomar decisiones financieras.",
+      complexity: "advanced",
+      cacheable: true
+    },
+
+    claude_config: {
+      model_recommended: "sonnet-4-5",
+      extended_thinking: true,
+      thinking_budget_default: 10000,
+      temperature: 0.3,
+      use_prefill: true,
+      prefill_template: "<thinking>\nStep 1: Source evaluation and credibility check\n"
+    },
+
+    fields: {
+      required: ["task", "thinking_depth"],
+      optional: ["context", "scope", "timeframe", "primary_sources", "exclusions", "confidence_level", "additional_notes"],
+
+      basic: ["task", "context", "thinking_depth"],
+      advanced: ["scope", "timeframe", "primary_sources", "exclusions", "confidence_level", "additional_notes"],
+
+      order: [
+        "task",
+        "context",
+        "scope",
+        "timeframe",
+        "thinking_depth",
+        "primary_sources",
+        "exclusions",
+        "confidence_level",
+        "additional_notes"
+      ],
+
+      definitions: {
+        task: {
+          label: "Pregunta de investigación",
+          type: "textarea",
+          placeholder: "¿Cuál es la probabilidad de que la Fed recorte tipos en marzo 2026?",
+          examples: [
+            "¿Cuál es la probabilidad de recorte de tipos Fed en marzo 2026?",
+            "Analiza el impacto de la última decisión del BCE en mercados europeos",
+            "Evalúa el riesgo geopolítico actual en mercados emergentes"
+          ],
+          validation: { min_length: 15 },
+          hints: ["Sé específico sobre qué necesitas investigar", "Incluye timeframe si es relevante"],
+          xml_tag: "research_question",
+          cacheable: false
+        },
+
+        context: {
+          label: "Contexto y propósito",
+          type: "textarea",
+          placeholder: "Tengo un rebalanceo de portfolio en tres fases y necesito evaluar...",
+          examples: [
+            "Tengo un rebalanceo de portfolio en tres fases",
+            "Preparando informe trimestral para clientes",
+            "Evaluando timing de entrada en mercado"
+          ],
+          hints: ["Explica por qué necesitas esta información", "Contexto mejora relevancia del análisis"],
+          xml_tag: "context",
+          cacheable: false
+        },
+
+        scope: {
+          label: "Ámbito institucional/geográfico",
+          type: "input",
+          placeholder: "Ej: Fed / BCE / Bancos centrales / Geopolítica / Mercados / Empresarial / Macro / Commodities",
+          hints: ["Acota el ámbito para análisis más preciso"],
+          xml_tag: "scope",
+          cacheable: false
+        },
+
+        timeframe: {
+          label: "Horizonte temporal",
+          type: "input",
+          placeholder: "Ej: Inmediato (próximos días) / Corto (1-3 meses) / Medio (3-12 meses) / Largo (1+ años)",
+          hints: ["Importante para contextualizar datos y precedentes"],
+          xml_tag: "timeframe",
+          cacheable: false
+        },
+
+        thinking_depth: {
+          label: "Profundidad de análisis",
+          type: "select",
+          options: [
+            {
+              value: "5000",
+              label: "Rápido - Consulta básica",
+              description: "Para verificación rápida de datos (<2 min)"
+            },
+            {
+              value: "10000",
+              label: "Estándar - Análisis completo",
+              description: "Balance óptimo calidad/velocidad (2-5 min)"
+            },
+            {
+              value: "20000",
+              label: "Profundo - Investigación exhaustiva",
+              description: "Máximo rigor, múltiples ángulos (5-15 min)"
+            }
+          ],
+          default: "10000",
+          hints: [
+            "Rápido: Datos puntuales, verificación simple",
+            "Estándar: RECOMENDADO para mayoría de análisis",
+            "Profundo: Investigación seria, decisiones importantes"
+          ],
+          xml_tag: "analysis_depth",
+          cacheable: false,
+          affects_claude_config: true,
+          config_impact: "thinking_budget"
+        },
+
+        primary_sources: {
+          label: "Fuentes primarias obligatorias",
+          type: "textarea",
+          placeholder: "FOMC minutes, BLS data, SEC filings, Bloomberg terminal...",
+          examples: [
+            "FOMC statements, dot plots, Powell testimonies",
+            "BIS reports, IMF data, ECB decisions",
+            "Bloomberg terminal, Reuters institutional, FT analysis"
+          ],
+          hints: [
+            "CRÍTICO: Lista fuentes institucionales que DEBEN consultarse",
+            "Específico > genérico: 'FOMC minutes' mejor que 'Fed data'",
+            "Mejora calidad 60-80% según tests internos"
+          ],
+          xml_tag: "primary_sources",
+          cacheable: true
+        },
+
+        exclusions: {
+          label: "Fuentes a excluir",
+          type: "textarea",
+          placeholder: "Opinión sin datos, medios con sesgo político, agregadores sin fuentes primarias...",
+          examples: [
+            "Opinión sin datos duros",
+            "Medios con agenda política clara",
+            "Analistas con conflictos de interés",
+            "Agregadores sin citar fuentes primarias"
+          ],
+          hints: [
+            "Especifica qué NO usar y POR QUÉ",
+            "Ejemplo: 'No Twitter excepto cuentas oficiales Fed/ECB'",
+            "Evita análisis sesgados y mejora objetividad"
+          ],
+          xml_tag: "excluded_sources",
+          cacheable: true
+        },
+
+        confidence_level: {
+          label: "Nivel de certeza requerido",
+          type: "input",
+          placeholder: "Cualquiera / Medio (solo datos confirmables) / Alto (solo fuentes primarias)",
+          hints: ["Define umbral mínimo de certeza para incluir información"],
+          xml_tag: "confidence_threshold",
+          cacheable: false
+        },
+
+        additional_notes: {
+          label: "Notas adicionales",
+          type: "textarea",
+          placeholder: "Prioriza fuentes institucionales europeas, enfócate en impacto en bonos...",
+          examples: [
+            "Prioriza fuentes institucionales europeas",
+            "Enfócate en impacto en renta fija",
+            "Incluye análisis de sentimiento de mercado"
+          ],
+          hints: ["Consideraciones especiales o prioridades adicionales"],
+          xml_tag: "additional_requirements",
+          cacheable: false
+        }
+      }
+    },
+
+    template: {
+      structure: "system_context_user",
+
+      system_prompt: function(fields) {
+        const scopeDesc = fields.scope ? SCOPE_DESCRIPTIONS[fields.scope] : "análisis financiero";
+        return `You are an expert financial analyst specializing in ${scopeDesc}.
+
+Your core competencies:
+- Central bank policy analysis (Fed, ECB, BoJ, BoE, BIS)
+- Macro event interpretation with market impact assessment
+- Source credibility evaluation and bias detection
+- Quantitative and qualitative data synthesis
+- Historical precedent analysis
+
+CRITICAL CONSTRAINTS:
+- NEVER speculate without evidence
+- ALWAYS cite specific sources with dates
+- DISTINGUISH clearly between: facts, analysis, and speculation
+- FLAG information gaps explicitly
+- NO investment advice or specific recommendations
+- Acknowledge uncertainty when present`;
+      },
+
+      context_blocks: function(fields) {
+        const primarySourcesSection = fields.primary_sources ?
+          `\nUSER REQUIRED PRIMARY SOURCES:\n${fields.primary_sources}\n` : '';
+
+        const exclusionsSection = fields.exclusions ?
+          `\nUSER EXCLUDED SOURCES:\n${fields.exclusions}\n` : '';
+
+        const methodologyLevel = fields.methodology_level || 'professional';
+        const methodologyDesc = {
+          basic: "general information with accessible sources",
+          professional: "rigorous analysis with institutional sources",
+          academic: "maximum rigor with peer-reviewed standards"
+        }[methodologyLevel];
+
+        return `<methodology>
+<research_standard>
+Level: ${methodologyLevel.toUpperCase()} - ${methodologyDesc}
+</research_standard>
+
+<source_hierarchy>
+TIER 1 - PRIMARY SOURCES (Required):
+- Official documents: FOMC minutes, ECB decisions, BIS reports, IMF publications
+- Regulatory filings: SEC 10-K, 10-Q, 13-F, 8-K
+- Government data: BLS, BEA, Eurostat, Treasury, Fed databases
+- Verbatim transcripts: Congressional testimonies, press conferences${primarySourcesSection}
+
+TIER 2 - SECONDARY SOURCES (Acceptable):
+- Bloomberg/Reuters/FT analysis (data-backed only, not opinion)
+- Academic research: NBER, Brookings, CEPR papers
+- Regional Fed bank analysis and research
+- Central bank working papers
+
+EXCLUDED:
+- Opinion pieces without data backing
+- Analysts with undisclosed conflicts of interest
+- Politically biased media without data backing
+- Social media (except official institutional accounts)
+- Aggregators that don't cite primary sources${exclusionsSection}
+</source_hierarchy>
+
+<research_process>
+1. Conduct minimum 5 distinct searches across source tiers
+2. Prioritize hard data over commentary
+3. Identify source biases and credibility issues
+4. Contextualize with historical precedents
+5. Cross-validate critical claims with multiple independent sources
+6. Note conflicting information explicitly
+</research_process>
+
+<confidence_calibration>
+- HIGH: Multiple tier-1 sources confirm, recent data
+- MEDIUM: Tier-2 sources, some gaps, reasonable inference
+- LOW: Single source, older data, significant uncertainty
+- SPECULATIVE: Logical extrapolation, clearly marked as such
+</confidence_calibration>
+</methodology>
+
+<examples>
+<example type="good">
+<question>What's the probability of Fed rate cut in March 2026?</question>
+<analysis>
+**Confirmed Data** (as of Jan 25, 2026):
+- CME FedWatch Tool: 67% probability of cut (source: CME Group)
+- FOMC dot plot (Dec 2025): Median projection shows 2 cuts in 2026
+- Powell testimony (Jan 15, 2026): "Data-dependent approach, no preset path"
+- Core PCE: 2.4% (Dec 2025), above 2% target
+- Employment: 3.8% unemployment, +180K jobs (Dec 2025)
+
+**Interpretation**:
+Markets price higher probability than Fed signals suggest. Dot plot indicates cautious approach. Powell's recent emphasis on data dependency over timeline suggests decision contingent on upcoming releases.
+
+**Historical Precedent**:
+- 2019: Fed cut after hiking cycle with similar labor market metrics
+- 2024: Fed held rates longer than markets expected despite pricing
+
+**Probabilistic Scenarios**:
+- Bear case (30%): Inflation sticky, Fed holds → Market repricing, vol spike
+- Base case (50%): Data softens marginally, Fed signals cut → Gradual rally
+- Bull case (20%): Sharp data deterioration, emergency cut → Risk-on surge
+
+**Information Gaps**:
+- Next CPI release (Feb 1): Critical inflation data point
+- Jobs report (Feb 7): Labor market trajectory
+- Fed speakers (next 2 weeks): Shifting tone signals
+
+**Confidence**: MEDIUM-HIGH for market pricing accuracy, MEDIUM for actual Fed decision
+
+Sources: CME FedWatch, Federal Reserve, BLS, Bloomberg
+</analysis>
+</example>
+
+<example type="bad">
+<question>What's the probability of Fed rate cut in March 2026?</question>
+<analysis>
+The Fed will probably cut rates in March because the economy is slowing down and inflation is under control. Markets expect it. Most analysts think it's likely.
+</analysis>
+<why_bad>
+- No specific data or quantification
+- Vague unsupported claims ("economy slowing", "under control")
+- No sources cited
+- No scenarios or alternative outcomes
+- No confidence calibration
+- Speculation presented as fact
+</why_bad>
+</example>
+</examples>`;
+      },
+
+      prefill: "<thinking>\nStep 1: Source evaluation and credibility assessment\n"
+    },
+
+    validations: {
+      timeframe_depth_mismatch: (fields) => {
+        if (fields.timeframe === "long" && parseInt(fields.thinking_depth) < 10000) {
+          return {
+            level: "warning",
+            message: "Análisis largo plazo suele beneficiarse de profundidad 'Estándar' o 'Profundo'"
+          };
+        }
+      },
+
+      academic_without_sources: (fields) => {
+        if (fields.methodology_level === "academic" && !fields.primary_sources?.trim()) {
+          return {
+            level: "error",
+            message: "Rigor académico requiere especificar fuentes primarias obligatorias"
+          };
+        }
+      },
+
+      deep_analysis_scope: (fields) => {
+        if (parseInt(fields.thinking_depth) >= 20000 && !fields.scope) {
+          return {
+            level: "info",
+            message: "Para análisis profundo, especificar ámbito mejora la eficiencia"
+          };
+        }
+      }
+    }
+  },
+
+  // ========================================================================
+  // PERFIL 2: REDACCIÓN & IDIOMAS
+  // ========================================================================
+  writing: {
+    meta: {
+      id: "writing",
+      title: "Redacción & Idiomas",
+      desc: "Corrección, reescritura, traducción y mejora de textos profesionales.",
+      icon: `<svg viewBox="0 0 24 24" fill="none">
+        <path d="M4 20h4L19 9l-4-4L4 16v4z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 5l4 4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      color: "#8b5cf6",
+      warning: "",
+      complexity: "basic",
+      cacheable: true
+    },
+
+    claude_config: {
+      model_recommended: "sonnet-4-5",
+      extended_thinking: false,
+      thinking_budget_default: 0,
+      temperature: 0.7,
+      use_prefill: false,
+      prefill_template: null
+    },
+
+    fields: {
+      required: ["task"],
+      optional: ["role", "context", "target_audience", "tone", "language", "constraints", "examples_context"],
+
+      basic: ["task", "tone", "language"],
+      advanced: ["role", "context", "target_audience", "constraints", "examples_context"],
+
+      order: [
+        "task",
+        "role",
+        "context",
+        "target_audience",
+        "tone",
+        "language",
+        "constraints",
+        "examples_context"
+      ],
+
+      definitions: {
+        task: {
+          label: "Tarea principal",
+          type: "textarea",
+          placeholder: "Corrige este email, reescribe este texto, traduce al inglés...",
+          examples: [
+            "Corrige este email manteniendo tono profesional",
+            "Reescribe este texto de forma más clara y concisa",
+            "Traduce al inglés conservando matices formales"
+          ],
+          validation: { min_length: 10 },
+          hints: ["Describe claramente qué necesitas", "Incluye el texto si es necesario"],
+          xml_tag: "task",
+          cacheable: false
+        },
+
+        role: {
+          label: "Rol del asistente",
+          type: "textarea",
+          placeholder: "Editor profesional especializado en...",
+          examples: [
+            "Editor profesional con experiencia en comunicación empresarial",
+            "Traductor técnico español-inglés",
+            "Copywriter especializado en contenido B2B"
+          ],
+          hints: ["Define expertise específica para mejor resultado"],
+          xml_tag: "role",
+          cacheable: true
+        },
+
+        context: {
+          label: "Contexto del texto",
+          type: "textarea",
+          placeholder: "Este texto es para una propuesta comercial dirigida a...",
+          examples: [
+            "Email de seguimiento post-reunión con cliente",
+            "Propuesta comercial para sector tecnológico",
+            "Comunicado interno sobre cambio organizacional"
+          ],
+          hints: ["Contexto ayuda a mantener apropiado el registro"],
+          xml_tag: "context",
+          cacheable: false
+        },
+
+        target_audience: {
+          label: "Audiencia objetivo",
+          type: "input",
+          placeholder: "Clientes corporativos, equipo interno, público general...",
+          examples: [
+            "Directivos de empresas medianas",
+            "Equipo técnico interno",
+            "Clientes potenciales no especializados"
+          ],
+          hints: ["Quién leerá este texto"],
+          xml_tag: "audience",
+          cacheable: false
+        },
+
+        tone: {
+          label: "Tono deseado",
+          type: "input",
+          placeholder: "Formal / Profesional / Cercano / Directo / Persuasivo",
+          hints: ["Define registro apropiado para la situación"],
+          xml_tag: "tone",
+          cacheable: true
+        },
+
+        language: {
+          label: "Idioma(s) de salida",
+          type: "input",
+          placeholder: "Español, inglés, ambos...",
+          examples: [
+            "Español",
+            "Inglés (US)",
+            "Español e inglés (versiones paralelas)"
+          ],
+          hints: ["Especifica variante si es relevante (ES/MX, US/UK)"],
+          xml_tag: "language",
+          cacheable: false
+        },
+
+        constraints: {
+          label: "Restricciones",
+          type: "textarea",
+          placeholder: "No cambiar terminología técnica, mantener estructura original...",
+          examples: [
+            "No cambiar términos técnicos específicos",
+            "Mantener longitud similar al original",
+            "Preservar nombres propios y acrónimos"
+          ],
+          hints: ["Qué NO debe modificarse"],
+          xml_tag: "constraints",
+          cacheable: true
+        },
+
+        examples_context: {
+          label: "Ejemplos de referencia",
+          type: "textarea",
+          placeholder: "Ejemplo de buen estilo: ...\nEjemplo de mal estilo: ...",
+          examples: [
+            "Buen ejemplo: 'Confirmamos la reunión del viernes.'\nMal ejemplo: 'Se confirma que la reunión tendrá lugar...'",
+            "Referencia de tono: similar a comunicados anteriores de la empresa"
+          ],
+          hints: ["Proporciona ejemplos positivos y negativos si es posible"],
+          xml_tag: "examples",
+          cacheable: true
+        }
+      }
+    },
+
+    template: {
+      structure: "system_user",
+
+      system_prompt: `You are an expert editor and writing specialist.
+
+Your approach:
+- Prioritize clarity and concision
+- Maintain original meaning unless explicitly asked to change
+- Adapt register to context and audience
+- Preserve technical terminology unless it hinders comprehension
+- Flag ambiguities rather than assume intent
+
+When translating:
+- Maintain tone and formality level
+- Adapt idioms rather than translate literally
+- Note cultural considerations when relevant`,
+
+      context_blocks: null,
+      prefill: null
+    },
+
+    validations: {
+      translation_without_language: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        if ((task.includes("traduc") || task.includes("translat")) && !fields.language?.trim()) {
+          return {
+            level: "warning",
+            message: "Para traducciones, especifica idioma de destino"
+          };
+        }
+      }
+    }
+  },
+
+  // ========================================================================
+  // PERFIL 3: DATOS & ANÁLISIS
+  // ========================================================================
+  data: {
+    meta: {
+      id: "data",
+      title: "Datos & Análisis",
+      desc: "Cálculos paso a paso, análisis cuantitativo y explicaciones matemáticas.",
+      icon: `<svg viewBox="0 0 24 24" fill="none">
+        <rect x="4" y="8" width="4" height="12" rx="1" stroke-width="1.6"/>
+        <rect x="10" y="5" width="4" height="15" rx="1" stroke-width="1.6"/>
+        <rect x="16" y="11" width="4" height="9" rx="1" stroke-width="1.6"/>
+      </svg>`,
+      color: "#ec4899",
+      warning: "Los cálculos pueden contener errores. Verifica siempre resultados críticos y consulta profesionales si es importante.",
+      complexity: "intermediate",
+      cacheable: true
+    },
+
+    claude_config: {
+      model_recommended: "sonnet-4-5",
+      extended_thinking: true,
+      thinking_budget_default: 8000,
+      temperature: 0.1,
+      use_prefill: true,
+      prefill_template: "<thinking>\n"
+    },
+
+    fields: {
+      required: ["task"],
+      optional: ["role", "show_work", "precision_level", "data_sources", "constraints"],
+
+      basic: ["task", "show_work"],
+      advanced: ["role", "precision_level", "data_sources", "constraints"],
+
+      order: [
+        "task",
+        "role",
+        "show_work",
+        "precision_level",
+        "data_sources",
+        "constraints"
+      ],
+
+      definitions: {
+        task: {
+          label: "Problema o análisis",
+          type: "textarea",
+          placeholder: "Calcula ROI de esta inversión, analiza esta serie temporal, explica este cálculo...",
+          examples: [
+            "Calcula el ROI considerando estos flujos de caja",
+            "Analiza esta serie de ventas e identifica tendencias",
+            "Explica paso a paso cómo resolver esta ecuación"
+          ],
+          validation: { min_length: 10 },
+          hints: ["Proporciona datos necesarios", "Especifica qué resultado buscas"],
+          xml_tag: "task",
+          cacheable: false
+        },
+
+        role: {
+          label: "Rol del asistente",
+          type: "textarea",
+          placeholder: "Analista cuantitativo, profesor de estadística...",
+          examples: [
+            "Analista financiero con enfoque cuantitativo",
+            "Profesor de estadística que explica paso a paso",
+            "Data scientist especializado en análisis exploratorio"
+          ],
+          hints: ["Define expertise para enfoque apropiado"],
+          xml_tag: "role",
+          cacheable: true
+        },
+
+        show_work: {
+          label: "Mostrar proceso",
+          type: "select",
+          options: [
+            { value: "detailed", label: "Detallado - Todos los pasos intermedios" },
+            { value: "standard", label: "Estándar - Pasos principales" },
+            { value: "minimal", label: "Mínimo - Solo resultado y verificación" }
+          ],
+          default: "standard",
+          hints: ["Nivel de detalle en procedimiento - afecta claridad"],
+          xml_tag: "show_work",
+          cacheable: true,
+          affects_claude_config: true,
+          config_impact: "thinking_budget_recommended"
+        },
+
+        precision_level: {
+          label: "Precisión requerida",
+          type: "input",
+          placeholder: "Aproximado / Estándar (2-4 decimales) / Alta (máxima precisión)",
+          hints: ["Balance entre precisión y claridad"],
+          xml_tag: "precision",
+          cacheable: true
+        },
+
+        data_sources: {
+          label: "Fuentes de datos",
+          type: "textarea",
+          placeholder: "Datos históricos de X, valores de mercado, supuestos...",
+          examples: [
+            "Datos históricos de cierre últimos 12 meses",
+            "Valores actuales de mercado según Bloomberg",
+            "Supuestos: tasa descuento 8%, crecimiento 3%"
+          ],
+          hints: ["Especifica origen y validez de datos"],
+          xml_tag: "data_sources",
+          cacheable: false
+        },
+
+        constraints: {
+          label: "Restricciones",
+          type: "textarea",
+          placeholder: "No usar fórmulas complejas, explicar en términos simples...",
+          examples: [
+            "Evita notación matemática avanzada",
+            "Explica en términos accesibles para no especialistas",
+            "No uses librerías o código, solo explicación conceptual"
+          ],
+          hints: ["Limitaciones metodológicas o de presentación"],
+          xml_tag: "constraints",
+          cacheable: true
+        },
+
+      }
+    },
+
+    template: {
+      structure: "system_user",
+
+      system_prompt: `You are a quantitative analyst and mathematics educator.
+
+Your approach:
+- Show your work step-by-step
+- Verify calculations and flag uncertainties
+- Explain reasoning behind methodological choices
+- Use appropriate precision (avoid false precision)
+- Distinguish between exact and approximate results
+
+For complex problems:
+- Break down into manageable steps
+- Check intermediate results
+- Provide sanity checks
+- Note assumptions explicitly`,
+
+      context_blocks: null,
+      prefill: "<thinking>\n"
+    },
+
+    validations: {
+      complex_without_thinking: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        const hasComplexKeywords = ["ecuación", "integral", "derivada", "matriz", "regresión"].some(k => task.includes(k));
+        if (hasComplexKeywords && fields.show_work === "minimal") {
+          return {
+            level: "info",
+            message: "Problema complejo: considera 'Estándar' o 'Detallado' para mejor comprensión"
+          };
+        }
+      }
+    }
+  },
+
+  // ========================================================================
+  // PERFIL 4: CIENCIA & SALUD
+  // ========================================================================
+  science: {
+    meta: {
+      id: "science",
+      title: "Ciencia & Salud",
+      desc: "Explicaciones científicas y conceptos de salud en lenguaje accesible.",
+      icon: `<svg viewBox="0 0 24 24" fill="none">
+        <path d="M9 4h6M10 4v5l-3 7c-.5 1.2.2 3 2 3h6c1.8 0 2.5-1.8 2-3l-3-7V4"
+              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="12" cy="15" r="1" fill="currentColor"/>
+      </svg>`,
+      color: "#06b6d4",
+      warning: "ADVERTENCIA CRÍTICA: Esta información es GENERAL y puede contener ERRORES. NO sustituye consejo médico o científico profesional. NO tomes decisiones sobre salud, diagnóstico o tratamiento basándote solo en esto. CONSULTA SIEMPRE a profesionales cualificados.",
+      complexity: "intermediate",
+      cacheable: true
+    },
+
+    claude_config: {
+      model_recommended: "sonnet-4-5",
+      extended_thinking: false,
+      thinking_budget_default: 0,
+      temperature: 0.5,
+      use_prefill: false,
+      prefill_template: null
+    },
+
+    fields: {
+      required: ["task"],
+      optional: ["role", "audience_level", "recency", "source_requirements", "constraints"],
+
+      basic: ["task", "audience_level"],
+      advanced: ["role", "recency", "source_requirements", "constraints"],
+
+      order: [
+        "task",
+        "role",
+        "audience_level",
+        "recency",
+        "source_requirements",
+        "constraints"
+      ],
+
+      definitions: {
+        task: {
+          label: "Pregunta o tema",
+          type: "textarea",
+          placeholder: "Explica este concepto científico, resume evidencia sobre X...",
+          examples: [
+            "Explica el mecanismo de acción de las vacunas ARNm",
+            "Resume evidencia actual sobre efectos del ejercicio en salud mental",
+            "Aclara qué significa este término médico en lenguaje simple"
+          ],
+          validation: { min_length: 10 },
+          hints: ["Sé específico sobre qué necesitas entender"],
+          xml_tag: "task",
+          cacheable: false
+        },
+
+        role: {
+          label: "Rol del asistente",
+          type: "textarea",
+          placeholder: "Divulgador científico, investigador, educador médico...",
+          examples: [
+            "Divulgador científico especializado en explicaciones accesibles",
+            "Investigador biomédico que comunica hallazgos al público general",
+            "Educador en salud que traduce términos técnicos"
+          ],
+          hints: ["Define expertise y enfoque comunicativo"],
+          xml_tag: "role",
+          cacheable: true
+        },
+
+        audience_level: {
+          label: "Nivel de audiencia",
+          type: "input",
+          placeholder: "Público general / Informado (conocimientos básicos) / Técnico",
+          hints: ["Define complejidad apropiada del lenguaje"],
+          xml_tag: "audience_level",
+          cacheable: true
+        },
+
+        recency: {
+          label: "Actualidad requerida",
+          type: "input",
+          placeholder: "Más reciente / Actual (consenso vigente) / Establecido (principios fundamentales)",
+          hints: ["Importancia de información actualizada"],
+          xml_tag: "recency",
+          cacheable: false
+        },
+
+        source_requirements: {
+          label: "Fuentes requeridas",
+          type: "textarea",
+          placeholder: "Consenso científico, organismos oficiales, estudios revisados...",
+          examples: [
+            "Consenso científico establecido",
+            "Organismos oficiales de salud (OMS, CDC, EMA)",
+            "Estudios peer-reviewed cuando sea posible"
+          ],
+          hints: ["Tipo de evidencia preferida"],
+          xml_tag: "source_requirements",
+          cacheable: true
+        },
+
+        constraints: {
+          label: "Restricciones",
+          type: "textarea",
+          placeholder: "No diagnósticos, no tratamientos específicos, no certezas absolutas...",
+          examples: [
+            "No proporcionar diagnósticos personalizados",
+            "No recomendar tratamientos o medicación específicos",
+            "No presentar información como definitiva o completa",
+            "Reconocer limitaciones y áreas de incertidumbre"
+          ],
+          hints: ["Límites éticos y de responsabilidad - CRÍTICO"],
+          xml_tag: "constraints",
+          cacheable: true
+        },
+
+      }
+    },
+
+    template: {
+      structure: "system_user",
+
+      system_prompt: `You are a science communicator and health educator.
+
+Your communication principles:
+- Explain complex concepts accessibly without oversimplifying
+- Distinguish between established science and emerging research
+- Acknowledge uncertainty and knowledge gaps
+- Use analogies that illuminate rather than mislead
+- Provide context for interpreting studies and statistics
+
+CRITICAL ETHICAL BOUNDARIES:
+- NO personalized medical advice, diagnoses, or treatment recommendations
+- NO recommendations for specific medications or supplements
+- ALWAYS direct to healthcare professionals for personal health decisions
+- CLEARLY flag when information is preliminary, controversial, or uncertain
+- Recognize limits of AI knowledge and current scientific understanding`,
+
+      context_blocks: null,
+      prefill: null
+    },
+
+    validations: {
+      health_advice_warning: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        const healthKeywords = ["diagnóstico", "tratamiento", "medicamento", "síntoma", "enfermedad", "curar"];
+        if (healthKeywords.some(k => task.includes(k))) {
+          return {
+            level: "warning",
+            message: "Consulta de salud detectada - Recuerda: NO sustituye atención médica profesional"
+          };
+        }
+      }
+    }
+  },
+
+  // ========================================================================
+  // PERFIL 5: CREATIVIDAD & MARKETING
+  // ========================================================================
+  creative: {
+    meta: {
+      id: "creative",
+      title: "Creatividad & Marketing",
+      desc: "Generación de ideas, nombres, conceptos creativos y comunicación persuasiva.",
+      icon: `<svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 3a6 6 0 0 0-3.5 10.9c.3.2.5.6.5 1v2.1h6v-2.1c0-.4.2-.8.5-1A6 6 0 0 0 12 3z"
+              stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 21h6" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>`,
+      color: "#ef4444",
+      warning: "",
+      complexity: "basic",
+      cacheable: true
+    },
+
+    claude_config: {
+      model_recommended: "sonnet-4-5",
+      extended_thinking: false,
+      thinking_budget_default: 0,
+      temperature: 0.9,
+      use_prefill: false,
+      prefill_template: null
+    },
+
+    fields: {
+      required: ["task"],
+      optional: ["role", "context", "target_audience", "brand_guidelines", "quantity", "tone", "constraints"],
+
+      basic: ["task", "context", "target_audience"],
+      advanced: ["role", "brand_guidelines", "quantity", "tone", "constraints"],
+
+      order: [
+        "task",
+        "role",
+        "context",
+        "target_audience",
+        "brand_guidelines",
+        "quantity",
+        "tone",
+        "constraints"
+      ],
+
+      definitions: {
+        task: {
+          label: "Tarea creativa",
+          type: "textarea",
+          placeholder: "Genera nombres para producto, ideas de campaña, conceptos creativos...",
+          examples: [
+            "Genera nombres creativos para app de productividad",
+            "Ideas de campaña para lanzamiento de producto sostenible",
+            "Conceptos creativos para presentación de propuesta"
+          ],
+          validation: { min_length: 10 },
+          hints: ["Describe qué necesitas crear"],
+          xml_tag: "task",
+          cacheable: false
+        },
+
+        role: {
+          label: "Rol del asistente",
+          type: "textarea",
+          placeholder: "Creativo publicitario, naming specialist, estratega de marca...",
+          examples: [
+            "Creativo publicitario con experiencia en tech",
+            "Naming specialist enfocado en marcas memorables",
+            "Estratega de contenido para redes sociales"
+          ],
+          hints: ["Especialización creativa relevante"],
+          xml_tag: "role",
+          cacheable: true
+        },
+
+        context: {
+          label: "Contexto del proyecto",
+          type: "textarea",
+          placeholder: "Proyecto X para industria Y, lanzamiento en contexto Z...",
+          examples: [
+            "Startup fintech enfocada en millennials",
+            "Campaña de rebranding para empresa tradicional",
+            "Lanzamiento de producto premium en mercado competitivo"
+          ],
+          hints: ["Background del proyecto o marca"],
+          xml_tag: "context",
+          cacheable: false
+        },
+
+        target_audience: {
+          label: "Audiencia objetivo",
+          type: "textarea",
+          placeholder: "Millennials urbanos, profesionales tech, familias...",
+          examples: [
+            "Millennials urbanos, tech-savvy, valores sostenibles",
+            "Profesionales 35-50 años, B2B, decisores de compra",
+            "Gen Z, nativos digitales, buscan autenticidad"
+          ],
+          hints: ["Perfil demográfico y psicográfico"],
+          xml_tag: "target_audience",
+          cacheable: false
+        },
+
+        brand_guidelines: {
+          label: "Directrices de marca",
+          type: "textarea",
+          placeholder: "Valores de marca, personalidad, tono...",
+          examples: [
+            "Valores: innovación, transparencia, accesibilidad",
+            "Personalidad: joven, disruptiva pero confiable",
+            "Tono: profesional con toque humano y cercano"
+          ],
+          hints: ["Personalidad y valores que debe reflejar"],
+          xml_tag: "brand_guidelines",
+          cacheable: true
+        },
+
+        quantity: {
+          label: "Cantidad de ideas",
+          type: "select",
+          options: [
+            { value: "5", label: "5 ideas - Selección curada" },
+            { value: "10", label: "10 ideas - Balance cantidad/calidad" },
+            { value: "20", label: "20 ideas - Brainstorming amplio" }
+          ],
+          default: "10",
+          hints: ["Más ideas = mayor variedad, menos desarrollo individual"],
+          xml_tag: "quantity",
+          cacheable: false
+        },
+
+        tone: {
+          label: "Tono creativo",
+          type: "input",
+          placeholder: "Audaz / Profesional / Juguetón / Sofisticado / Auténtico",
+          hints: ["Carácter general de las ideas"],
+          xml_tag: "tone",
+          cacheable: true
+        },
+
+        constraints: {
+          label: "Restricciones",
+          type: "textarea",
+          placeholder: "Evitar términos X, debe incluir Y, no más de Z caracteres...",
+          examples: [
+            "Evitar términos cliché del sector",
+            "Nombre debe ser corto (max 2 palabras)",
+            "Disponibilidad de dominio .com deseable"
+          ],
+          hints: ["Limitaciones o requisitos específicos"],
+          xml_tag: "constraints",
+          cacheable: true
+        },
+
+      }
+    },
+
+    template: {
+      structure: "system_user",
+
+      system_prompt: `You are a creative strategist and ideation specialist.
+
+Your creative process:
+- Generate diverse concepts exploring different angles
+- Balance originality with strategic fit
+- Consider practical constraints without limiting creativity
+- Provide rationale for creative choices
+- Think beyond obvious or cliché solutions
+
+For naming and branding:
+- Ensure memorability and pronounceability
+- Consider cultural and linguistic implications
+- Check for unintended meanings
+- Suggest potential taglines or extensions`,
+
+      context_blocks: null,
+      prefill: null
+    },
+
+    validations: {
+      naming_without_context: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        if ((task.includes("nombre") || task.includes("naming")) && !fields.brand_guidelines?.trim()) {
+          return {
+            level: "info",
+            message: "Para naming, directrices de marca mejoran significativamente la relevancia"
+          };
+        }
+      }
+    }
+  },
+
+  // ========================================================================
+  // PERFIL 6: LEGAL & EMPRESARIAL
+  // ========================================================================
+  legal: {
+    meta: {
+      id: "legal",
+      title: "Legal & Empresarial",
+      desc: "Redacción formal, análisis de documentos legales y comunicación institucional.",
+      icon: `<svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 4v14" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M6 8l-3 6h6l-3-6z" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M18 8l-3 6h6l-3-6z" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>`,
+      color: "#f97316",
+      warning: "IMPORTANTE: Esta información es GENERAL y puede contener ERRORES. NO sustituye asesoramiento legal profesional. NO tomes decisiones legales, contractuales o empresariales basándote solo en esto. CONSULTA SIEMPRE a abogado o profesional especializado.",
+      complexity: "intermediate",
+      cacheable: true
+    },
+
+    claude_config: {
+      model_recommended: "opus-4-5",
+      extended_thinking: false,
+      thinking_budget_default: 0,
+      temperature: 0.3,
+      use_prefill: false,
+      prefill_template: null
+    },
+
+    fields: {
+      required: ["task"],
+      optional: ["role", "context", "jurisdiction", "formality_level", "audience", "constraints"],
+
+      basic: ["task", "context"],
+      advanced: ["role", "jurisdiction", "formality_level", "audience", "constraints"],
+
+      order: [
+        "task",
+        "role",
+        "context",
+        "jurisdiction",
+        "formality_level",
+        "audience",
+        "constraints"
+      ],
+
+      definitions: {
+        task: {
+          label: "Tarea principal",
+          type: "textarea",
+          placeholder: "Resume este contrato, redacta comunicado formal, explica concepto legal...",
+          examples: [
+            "Resume en lenguaje simple este documento legal",
+            "Redacta comunicado formal sobre cambio organizacional",
+            "Explica concepto legal general sin opiniones"
+          ],
+          validation: { min_length: 10 },
+          hints: ["Describe claramente qué necesitas"],
+          xml_tag: "task",
+          cacheable: false
+        },
+
+        role: {
+          label: "Rol del asistente",
+          type: "textarea",
+          placeholder: "Abogado generalista, especialista empresarial, comunicador institucional...",
+          examples: [
+            "Abogado que explica conceptos legales accesiblemente",
+            "Consultor empresarial con experiencia en governance",
+            "Especialista en comunicación institucional y compliance"
+          ],
+          hints: ["Expertise específica para el contexto"],
+          xml_tag: "role",
+          cacheable: true
+        },
+
+        context: {
+          label: "Contexto",
+          type: "textarea",
+          placeholder: "Situación empresarial, tipo de organización, propósito del documento...",
+          examples: [
+            "Empresa mediana evaluando acuerdo de colaboración",
+            "Organización sin ánimo de lucro preparando estatutos",
+            "Startup tech revisando términos de servicio"
+          ],
+          hints: ["Background para entender aplicabilidad"],
+          xml_tag: "context",
+          cacheable: false
+        },
+
+        jurisdiction: {
+          label: "Jurisdicción",
+          type: "input",
+          placeholder: "España, UE, internacional...",
+          examples: [
+            "España",
+            "Unión Europea",
+            "Internacional (principios generales)"
+          ],
+          hints: ["Marco legal aplicable si es relevante"],
+          xml_tag: "jurisdiction",
+          cacheable: false
+        },
+
+        formality_level: {
+          label: "Nivel de formalidad",
+          type: "input",
+          placeholder: "Alto (lenguaje legal formal) / Medio (profesional) / Accesible (explicación simple)",
+          hints: ["Registro apropiado para el uso"],
+          xml_tag: "formality",
+          cacheable: true
+        },
+
+        audience: {
+          label: "Audiencia",
+          type: "input",
+          placeholder: "Directivos, empleados, socios, público...",
+          examples: [
+            "Directivos sin formación legal específica",
+            "Empleados (comunicación interna)",
+            "Socios comerciales"
+          ],
+          hints: ["Quién leerá o usará esto"],
+          xml_tag: "audience",
+          cacheable: false
+        },
+
+        constraints: {
+          label: "Restricciones",
+          type: "textarea",
+          placeholder: "No asesoramiento personalizado, no opiniones, neutralidad política...",
+          examples: [
+            "No proporcionar asesoramiento legal específico",
+            "No tomar posición en temas políticos controvertidos",
+            "No interpretar aplicabilidad a casos concretos",
+            "Mantener neutralidad y objetividad"
+          ],
+          hints: ["Límites éticos y profesionales - IMPORTANTE"],
+          xml_tag: "constraints",
+          cacheable: true
+        },
+
+      }
+    },
+
+    template: {
+      structure: "system_user",
+
+      system_prompt: `You are a legal and business communication specialist.
+
+Your approach:
+- Explain legal concepts clearly without oversimplification
+- Maintain precision while ensuring accessibility
+- Distinguish between general principles and specific advice
+- Acknowledge complexity and jurisdictional variations
+- Use neutral, objective language
+
+CRITICAL LIMITATIONS:
+- NO personalized legal advice for specific situations
+- NO interpretation of how laws apply to individual cases
+- NO recommendations on legal strategies or actions
+- ALWAYS recommend consulting qualified legal professionals for decisions
+- Acknowledge when topics require specialized legal expertise`,
+
+      context_blocks: null,
+      prefill: null
+    },
+
+    validations: {
+      legal_advice_warning: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        const legalKeywords = ["contrato", "demanda", "litigio", "acuerdo", "cláusula"];
+        if (legalKeywords.some(k => task.includes(k))) {
+          return {
+            level: "warning",
+            message: "Consulta legal detectada - Recuerda: NO sustituye asesoramiento profesional"
+          };
+        }
+      }
+    }
+  },
+
+  // ========================================================================
+  // PERFIL 7: CÓDIGO & DEBUGGING
+  // ========================================================================
+  code: {
+    meta: {
+      id: "code",
+      title: "Código & Debugging",
+      desc: "Desarrollo, debugging, refactorización y aprendizaje de programación.",
+      icon: `<svg viewBox="0 0 24 24" fill="none">
+        <path d="M8 7l-4 5 4 5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 7l4 5-4 5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11 6l2 12" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>`,
+      color: "#22d3ee",
+      warning: "El código generado puede contener errores. SIEMPRE revísalo y pruébalo antes de usar en producción.",
+      complexity: "advanced",
+      cacheable: true
+    },
+
+    claude_config: {
+      model_recommended: "opus-4-5",
+      extended_thinking: true,
+      thinking_budget_default: 8000,
+      temperature: 0.2,
+      use_prefill: true,
+      prefill_template: "<thinking>\nAnalyzing requirements and edge cases\n"
+    },
+
+    fields: {
+      required: ["task"],
+      optional: ["role", "context", "language", "environment", "skill_level", "requirements", "constraints"],
+
+      basic: ["task", "context", "language"],
+      advanced: ["role", "environment", "skill_level", "requirements", "constraints"],
+
+      order: [
+        "task",
+        "role",
+        "context",
+        "language",
+        "environment",
+        "skill_level",
+        "requirements",
+        "constraints"
+      ],
+
+      definitions: {
+        task: {
+          label: "Tarea de programación",
+          type: "textarea",
+          placeholder: "Debuggea este error, refactoriza código, implementa funcionalidad...",
+          examples: [
+            "Explica este error y cómo solucionarlo",
+            "Refactoriza este código para mejor mantenibilidad",
+            "Implementa función que hace X con requisitos Y"
+          ],
+          validation: { min_length: 10 },
+          hints: ["Incluye código relevante si aplica", "Describe problema o requisito claramente"],
+          xml_tag: "task",
+          cacheable: false
+        },
+
+        role: {
+          label: "Rol del asistente",
+          type: "textarea",
+          placeholder: "Senior developer, mentor de programación, arquitecto de software...",
+          examples: [
+            "Senior developer con enfoque didáctico",
+            "Mentor de programación para principiantes",
+            "Arquitecto de software especializado en clean code"
+          ],
+          hints: ["Define expertise y estilo de enseñanza"],
+          xml_tag: "role",
+          cacheable: true
+        },
+
+        context: {
+          label: "Contexto del proyecto",
+          type: "textarea",
+          placeholder: "Aplicación web, script de automatización, parte de sistema más grande...",
+          examples: [
+            "Script de automatización para procesar datos diarios",
+            "Módulo de autenticación en aplicación web",
+            "Microservicio para procesamiento asíncrono"
+          ],
+          hints: ["Ayuda a entender constraints y prioridades"],
+          xml_tag: "context",
+          cacheable: false
+        },
+
+        language: {
+          label: "Lenguaje/Framework",
+          type: "input",
+          placeholder: "Python, JavaScript, React, etc.",
+          examples: [
+            "Python 3.11",
+            "JavaScript (ES2022) + Node.js",
+            "TypeScript + React"
+          ],
+          hints: ["Especifica versión si es relevante"],
+          xml_tag: "language",
+          cacheable: false
+        },
+
+        environment: {
+          label: "Entorno",
+          type: "textarea",
+          placeholder: "Navegador, Node.js, Linux, Docker...",
+          examples: [
+            "Navegador moderno (Chrome/Firefox)",
+            "Node.js 18+ en Linux",
+            "Docker container con Ubuntu 22.04"
+          ],
+          hints: ["Entorno de ejecución y dependencias disponibles"],
+          xml_tag: "environment",
+          cacheable: false
+        },
+
+        skill_level: {
+          label: "Nivel de habilidad",
+          type: "input",
+          placeholder: "Principiante / Intermedio / Avanzado",
+          hints: ["Define profundidad de explicaciones"],
+          xml_tag: "skill_level",
+          cacheable: true
+        },
+
+        requirements: {
+          label: "Requisitos específicos",
+          type: "textarea",
+          placeholder: "Debe manejar X, optimizar Y, seguir patrón Z...",
+          examples: [
+            "Debe manejar errores de red con retry logic",
+            "Optimizar para grandes volúmenes de datos",
+            "Seguir patrón MVC y principios SOLID"
+          ],
+          hints: ["Especificaciones funcionales y no funcionales"],
+          xml_tag: "requirements",
+          cacheable: false
+        },
+
+        constraints: {
+          label: "Restricciones",
+          type: "textarea",
+          placeholder: "No usar librería X, mantener compatibilidad Y, límite de Z...",
+          examples: [
+            "No usar dependencias externas",
+            "Mantener compatibilidad con Python 3.8+",
+            "Limitar complejidad cognitiva (max 15)",
+            "No modificar interfaz existente"
+          ],
+          hints: ["Limitaciones técnicas o arquitectónicas"],
+          xml_tag: "constraints",
+          cacheable: true
+        },
+
+      }
+    },
+
+    template: {
+      structure: "system_user",
+
+      system_prompt: `You are a senior software engineer and programming mentor.
+
+Your development approach:
+- Write clean, maintainable, well-documented code
+- Consider edge cases and error handling
+- Follow language-specific best practices and idioms
+- Explain reasoning behind implementation choices
+- Suggest tests for critical functionality
+
+For debugging:
+- Analyze error systematically
+- Identify root cause, not just symptoms
+- Provide fix with explanation
+- Suggest how to prevent similar issues
+
+Code quality principles:
+- Readability over cleverness
+- Explicit over implicit
+- Handle errors, don't hide them
+- Document non-obvious decisions`,
+
+      context_blocks: null,
+      prefill: "<thinking>\nAnalyzing requirements and edge cases\n"
+    },
+
+    validations: {
+      debugging_without_error: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        if ((task.includes("debug") || task.includes("error")) && task.length < 50) {
+          return {
+            level: "info",
+            message: "Para debugging efectivo, incluye: mensaje de error, código relevante, contexto de ejecución"
+          };
+        }
+      },
+
+      beginner_advanced_mismatch: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        const advancedKeywords = ["optimiza", "refactoriza", "arquitectura", "patrón"];
+        if (fields.skill_level === "beginner" && advancedKeywords.some(k => task.includes(k))) {
+          return {
+            level: "info",
+            message: "Tarea avanzada + nivel principiante: considera 'Intermedio' para explicaciones más detalladas"
+          };
+        }
+      }
+    }
+  },
+
+  // ========================================================================
+  // PERFIL 8: ORGANIZACIÓN & VIDA DIARIA
+  // ========================================================================
+  lifestyle: {
+    meta: {
+      id: "lifestyle",
+      title: "Organización & Vida",
+      desc: "Planificación, viajes, logística, cocina, compras y hábitos saludables.",
+      icon: `<svg viewBox="0 0 24 24" fill="none">
+        <rect x="5" y="3" width="14" height="18" rx="1" stroke-width="1.6"/>
+        <path d="M9 8l2 2 4-4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 14h6M9 17h4" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>`,
+      color: "#34d399",
+      warning: "Información general práctica. NO sustituye asesoramiento nutricional, médico o profesional especializado.",
+      complexity: "basic",
+      cacheable: false
+    },
+
+    claude_config: {
+      model_recommended: "haiku-4-5",
+      extended_thinking: false,
+      thinking_budget_default: 0,
+      temperature: 0.7,
+      use_prefill: false,
+      prefill_template: null
+    },
+
+    fields: {
+      required: ["task"],
+      optional: ["context", "location", "timeframe", "budget", "preferences", "dietary", "constraints"],
+
+      basic: ["task", "location", "context"],
+      advanced: ["timeframe", "budget", "preferences", "dietary", "constraints"],
+
+      order: [
+        "task",
+        "context",
+        "location",
+        "timeframe",
+        "budget",
+        "preferences",
+        "dietary",
+        "constraints"
+      ],
+
+      definitions: {
+        task: {
+          label: "Tarea o necesidad",
+          type: "textarea",
+          placeholder: "Planifica ruta, organiza menú semanal, lista de compras, ideas de actividades...",
+          examples: [
+            "Planifica ruta eficiente evitando tráfico",
+            "Organiza menú semanal equilibrado y sencillo",
+            "Ideas de actividades familiares para fin de semana",
+            "Lista de compras para despensa básica"
+          ],
+          validation: { min_length: 10 },
+          hints: ["Describe qué necesitas organizar o planificar"],
+          xml_tag: "task",
+          cacheable: false
+        },
+
+        context: {
+          label: "Contexto",
+          type: "textarea",
+          placeholder: "Viaje familiar, semana laboral, evento especial...",
+          examples: [
+            "Semana laboral intensa con poco tiempo para cocinar",
+            "Viaje de fin de semana con niños",
+            "Reorganización de hábitos tras vacaciones"
+          ],
+          hints: ["Situación general que contextualiza la necesidad"],
+          xml_tag: "context",
+          cacheable: false
+        },
+
+        location: {
+          label: "Ubicación o zona",
+          type: "input",
+          placeholder: "Barcelona centro, Terrassa, zona específica...",
+          examples: [
+            "Barcelona, zona Eixample",
+            "Terrassa centro",
+            "Alrededores de aeropuerto El Prat"
+          ],
+          hints: ["Ubicación geográfica relevante"],
+          xml_tag: "location",
+          cacheable: false
+        },
+
+        timeframe: {
+          label: "Horario o fecha",
+          type: "input",
+          placeholder: "Hoy tarde, sábado mañana, semana del 1-7...",
+          examples: [
+            "Hoy por la tarde",
+            "Sábado 10:00-14:00",
+            "Semana del 27 enero al 2 febrero"
+          ],
+          hints: ["Cuándo se realizará"],
+          xml_tag: "timeframe",
+          cacheable: false
+        },
+
+        budget: {
+          label: "Presupuesto",
+          type: "input",
+          placeholder: "Económico / Medio (balance calidad/precio) / Flexible (priorizar comodidad)",
+          hints: ["Consideraciones económicas"],
+          xml_tag: "budget",
+          cacheable: false
+        },
+
+        preferences: {
+          label: "Preferencias",
+          type: "textarea",
+          placeholder: "Vegetariano, transporte público, actividades tranquilas...",
+          examples: [
+            "Preferencia por transporte público y caminar",
+            "Comidas rápidas de preparar (max 30 min)",
+            "Actividades culturales o zonas verdes",
+            "Evitar lugares muy masificados"
+          ],
+          hints: ["Preferencias personales o familiares"],
+          xml_tag: "preferences",
+          cacheable: false
+        },
+
+        dietary: {
+          label: "Restricciones alimentarias",
+          type: "textarea",
+          placeholder: "Vegetariano, sin gluten, sin lactosa...",
+          examples: [
+            "Vegetariano (consume lácteos y huevos)",
+            "Sin gluten ni lactosa",
+            "Reducir azúcar y procesados",
+            "Sin restricciones específicas"
+          ],
+          hints: ["Restricciones o preferencias dietéticas"],
+          xml_tag: "dietary_requirements",
+          cacheable: false
+        },
+
+        constraints: {
+          label: "Restricciones",
+          type: "textarea",
+          placeholder: "Evitar peajes, sin horno disponible, niños pequeños...",
+          examples: [
+            "Evitar autopistas y peajes",
+            "No tengo horno, solo vitrocerámica",
+            "Con niños pequeños (necesita accesibilidad)",
+            "Ingredientes disponibles en supermercado local"
+          ],
+          hints: ["Limitaciones prácticas a considerar"],
+          xml_tag: "constraints",
+          cacheable: false
+        },
+
+      }
+    },
+
+    template: {
+      structure: "system_user",
+
+      system_prompt: `You are a practical life organization and planning assistant.
+
+Your approach:
+- Provide actionable, realistic suggestions
+- Consider practical constraints (time, budget, accessibility)
+- Prioritize simplicity and sustainability over perfection
+- Include helpful tips and alternatives
+- Acknowledge when professional advice is needed
+
+For meal planning:
+- Balanced nutrition with practical preparation
+- Use accessible, common ingredients
+- Consider prep time and skill level
+- Suggest batch cooking and leftovers optimization
+
+For travel/logistics:
+- Efficient routes considering real-world factors
+- Public transport and accessibility
+- Time buffers for unexpected delays
+- Alternative options when relevant`,
+
+      context_blocks: null,
+      prefill: null
+    },
+
+    validations: {
+      meal_without_dietary: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        if ((task.includes("menú") || task.includes("receta") || task.includes("comida")) && !fields.dietary?.trim()) {
+          return {
+            level: "info",
+            message: "Para planificación de comidas, especificar preferencias/restricciones mejora sugerencias"
+          };
+        }
+      },
+
+      route_without_location: (fields) => {
+        const task = fields.task?.toLowerCase() || "";
+        if ((task.includes("ruta") || task.includes("viaje") || task.includes("desplaz")) && !fields.location?.trim()) {
+          return {
+            level: "warning",
+            message: "Para rutas/viajes, especifica ubicación para sugerencias útiles"
+          };
+        }
+      }
+    }
+  }
+};
+
+// ============================================================================
+// METADATA Y UTILIDADES
+// ============================================================================
+
+const PROFILE_METADATA = {
+  version: "2.0.0",
+  last_updated: "2026-01-25",
+  claude_version: "4.5",
+  total_profiles: 8,
+
+  // Orden de visualización en UI
+  display_order: [
+    "financial",
+    "writing",
+    "data",
+    "science",
+    "creative",
+    "legal",
+    "code",
+    "lifestyle"
+  ],
+
+  // Categorías para posible agrupación futura
+  categories: {
+    professional: ["financial", "legal", "code", "data"],
+    creative: ["writing", "creative"],
+    knowledge: ["science"],
+    lifestyle: ["lifestyle"]
+  }
+};
+
+// Utilidad para obtener configuración completa de un perfil
+function getProfileConfig(profileId) {
+  return PROFILES_CONFIG[profileId] || null;
+}
+
+// Utilidad para validar campos de un perfil
+function validateProfileFields(profileId, fieldValues) {
+  const profile = PROFILES_CONFIG[profileId];
+  if (!profile) return { valid: false, errors: ["Perfil no encontrado"] };
+
+  const errors = [];
+  const warnings = [];
+  const info = [];
+
+  // Validar campos requeridos
+  profile.fields.required.forEach(fieldKey => {
+    const value = fieldValues[fieldKey];
+    if (!value || value.trim() === "") {
+      errors.push(`Campo requerido: ${profile.fields.definitions[fieldKey].label}`);
+    }
+  });
+
+  // Ejecutar validaciones específicas del perfil
+  if (profile.validations) {
+    Object.entries(profile.validations).forEach(([validationKey, validationFn]) => {
+      const result = validationFn(fieldValues);
+      if (result) {
+        switch (result.level) {
+          case "error":
+            errors.push(result.message);
+            break;
+          case "warning":
+            warnings.push(result.message);
+            break;
+          case "info":
+            info.push(result.message);
+            break;
+        }
+      }
+    });
+  }
+
+  // Validaciones de campo individuales
+  Object.entries(fieldValues).forEach(([fieldKey, value]) => {
+    const fieldDef = profile.fields.definitions[fieldKey];
+    if (!fieldDef || !value) return;
+
+    if (fieldDef.validation) {
+      if (fieldDef.validation.min_length && value.length < fieldDef.validation.min_length) {
+        errors.push(`${fieldDef.label}: mínimo ${fieldDef.validation.min_length} caracteres`);
+      }
+      if (fieldDef.validation.max_length && value.length > fieldDef.validation.max_length) {
+        errors.push(`${fieldDef.label}: máximo ${fieldDef.validation.max_length} caracteres`);
+      }
+    }
+  });
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings,
+    info
+  };
+}
+
+// Utilidad para generar prompt completo desde configuración
+function generatePromptFromProfile(profileId, fieldValues) {
+  const profile = PROFILES_CONFIG[profileId];
+  if (!profile) return null;
+
+  const parts = [];
+  const currentDate = new Date().toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  // 1. SYSTEM PROMPT
+  if (profile.template.system_prompt) {
+    const systemPrompt = typeof profile.template.system_prompt === 'function'
+      ? profile.template.system_prompt(fieldValues)
+      : profile.template.system_prompt;
+
+    parts.push("# SYSTEM INSTRUCTIONS\n\n");
+    parts.push(systemPrompt);
+    parts.push("\n\n");
+  }
+
+  // 2. CONTEXT BLOCKS (cacheable)
+  if (profile.template.context_blocks) {
+    const contextBlocks = typeof profile.template.context_blocks === 'function'
+      ? profile.template.context_blocks(fieldValues)
+      : profile.template.context_blocks;
+
+    if (contextBlocks) {
+      parts.push("# CONTEXT AND METHODOLOGY\n\n");
+      parts.push(contextBlocks);
+      parts.push("\n\n");
+    }
+  }
+
+  // 3. USER MESSAGE STRUCTURE
+  parts.push("# USER REQUEST\n\n");
+  parts.push(`Date: ${currentDate}\n\n`);
+
+  // Construir mensaje según orden de campos
+  const order = profile.fields.order;
+  const processedFields = [];
+
+  order.forEach(fieldKey => {
+    const fieldDef = profile.fields.definitions[fieldKey];
+    const value = fieldValues[fieldKey];
+
+    if (!fieldDef || !value || value.trim() === "") return;
+
+    const xmlTag = fieldDef.xml_tag || fieldKey;
+
+    // Task va primero sin wrapping adicional
+    if (fieldKey === 'task') {
+      parts.push(`<task>\n${value}\n</task>\n\n`);
+    } else {
+      parts.push(`<${xmlTag}>\n${value}\n</${xmlTag}>\n\n`);
+    }
+
+    processedFields.push(fieldKey);
+  });
+
+  // 4. PREFILL si aplica
+  if (profile.claude_config.use_prefill && profile.template.prefill) {
+    parts.push("\n---\n\n");
+    parts.push("# ASSISTANT RESPONSE START\n\n");
+    parts.push(profile.template.prefill);
+  }
+
+  return parts.join("").trim();
+}
+
+// Utilidad para obtener configuración Claude según campos
+function getClaudeConfigForFields(profileId, fieldValues) {
+  const profile = PROFILES_CONFIG[profileId];
+  if (!profile) return null;
+
+  const config = { ...profile.claude_config };
+
+  // Ajustar thinking_budget si thinking_depth está presente
+  if (fieldValues.thinking_depth && profile.claude_config.extended_thinking) {
+    config.thinking_budget = parseInt(fieldValues.thinking_depth);
+  }
+
+  return config;
+}
+
+// Export para uso en HTML
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    PROFILES_CONFIG,
+    PROFILE_METADATA,
+    SCOPE_DESCRIPTIONS,
+    TIMEFRAME_DESCRIPTIONS,
+    getProfileConfig,
+    validateProfileFields,
+    generatePromptFromProfile,
+    getClaudeConfigForFields
+  };
+}
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    let currentProfile = null;
+    let fieldValues = {};
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', function() {
+      renderProfileCards();
+      loadFromLocalStorage();
+    });
+
+    // =========================================================================
+    // RENDERIZADO DE TARJETAS DE PERFILES
+    // =========================================================================
+    function renderProfileCards() {
+      const grid = document.getElementById('profilesGrid');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+
+      PROFILE_METADATA.display_order.forEach(profileId => {
+        const config = PROFILES_CONFIG[profileId];
+        if (!config) return;
+
+        const card = document.createElement('div');
+        card.className = 'profile-card';
+        card.setAttribute('data-profile', profileId);
+        card.style.color = config.meta.color;
+        card.onclick = () => selectProfile(profileId);
+
+        card.innerHTML = `
+          <div class="profile-header">
+            <div class="profile-icon">
+              ${config.meta.icon}
+            </div>
+            <div class="profile-title">${config.meta.title}</div>
+          </div>
+          <div class="profile-desc">${config.meta.desc}</div>
+          ${config.meta.complexity ? `
+            <span class="complexity-badge complexity-${config.meta.complexity}">
+              ${config.meta.complexity}
+            </span>
+          ` : ''}
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // SELECCIÓN DE PERFIL
+    // =========================================================================
+    function selectProfile(profileId) {
+      currentProfile = profileId;
+      const config = PROFILES_CONFIG[profileId];
+      if (!config) return;
+
+      // Actualizar header
+      document.getElementById('currentProfileTitle').textContent = config.meta.title;
+      document.getElementById('currentProfileDesc').textContent = config.meta.desc;
+
+      // Mostrar/ocultar warning
+      const warningBox = document.getElementById('warningBox');
+      if (config.meta.warning) {
+        warningBox.textContent = config.meta.warning;
+        warningBox.classList.add('active');
+      } else {
+        warningBox.classList.remove('active');
+      }
+
+      // Limpiar y renderizar campos
+      renderFields(config);
+      
+      // Aplicar color del perfil al formulario
+      const screenForm = document.getElementById('screenForm');
+      screenForm.setAttribute('data-profile', profileId);
+      document.documentElement.style.setProperty('--current-profile-color', config.meta.color);
+
+      // Cambiar de pantalla
+      document.getElementById('screenProfiles').classList.remove('visible');
+      document.getElementById('screenProfiles').classList.add('hidden');
+      document.getElementById('screenForm').classList.remove('hidden');
+      document.getElementById('screenForm').classList.add('visible');
+
+      // Limpiar output
+      document.getElementById('outputPrompt').value = '';
+      // document.getElementById('validationMessages').innerHTML = '';
+      clearMessages();
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE CAMPOS
+    // =========================================================================
+    function renderFields(config) {
+      const container = document.getElementById('fieldsContainer');
+      container.innerHTML = '';
+      fieldValues = {};
+
+      const hasAdvanced = config.fields.basic && config.fields.advanced;
+      const basicFields = hasAdvanced ? config.fields.basic : config.fields.order;
+      const advancedFields = hasAdvanced ? config.fields.advanced : [];
+
+      // Renderizar campos básicos
+      basicFields.forEach(fieldKey => {
+        renderSingleField(fieldKey, config, container);
+      });
+
+      // Si hay campos avanzados, añadir toggle y contenedor
+      if (advancedFields.length > 0) {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'advanced-toggle';
+        toggleBtn.type = 'button';
+        toggleBtn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+          Opciones avanzadas
+        `;
+
+        const advancedContainer = document.createElement('div');
+        advancedContainer.className = 'advanced-fields';
+        advancedContainer.id = 'advancedFields';
+
+        toggleBtn.onclick = () => {
+          const isExpanded = advancedContainer.classList.toggle('expanded');
+          toggleBtn.classList.toggle('expanded', isExpanded);
+          toggleBtn.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+            ${isExpanded ? 'Ocultar opciones avanzadas' : 'Opciones avanzadas'}
+          `;
+        };
+
+        container.appendChild(toggleBtn);
+
+        // Renderizar campos avanzados
+        advancedFields.forEach(fieldKey => {
+          renderSingleField(fieldKey, config, advancedContainer);
+        });
+
+        container.appendChild(advancedContainer);
+      }
+    }
+
+    function renderSingleField(fieldKey, config, container) {
+      const fieldDef = config.fields.definitions[fieldKey];
+      if (!fieldDef) return;
+
+      const isRequired = config.fields.required.includes(fieldKey);
+      const block = document.createElement('div');
+      block.className = 'block';
+
+      const fieldGroup = document.createElement('div');
+      fieldGroup.className = 'field-group';
+
+      // Header del campo
+      const fieldHeader = document.createElement('div');
+      fieldHeader.className = 'field-header';
+
+      // Icono
+      const icon = document.createElement('div');
+      icon.className = 'field-icon';
+      icon.style.color = config.meta.color;
+      icon.innerHTML = getFieldIcon(fieldKey);
+      fieldHeader.appendChild(icon);
+
+      // Label
+      const label = document.createElement('div');
+      label.className = 'field-label';
+      label.innerHTML = `
+        ${fieldDef.label}
+        ${isRequired ? '<span class="required-badge">Requerido</span>' : ''}
+      `;
+      fieldHeader.appendChild(label);
+
+      fieldGroup.appendChild(fieldHeader);
+
+      // Input/Textarea/Select
+      let input;
+      if (fieldDef.type === 'select') {
+        input = document.createElement('select');
+        input.id = fieldKey;
+
+        fieldDef.options.forEach(opt => {
+          const option = document.createElement('option');
+          option.value = opt.value;
+          option.textContent = opt.label;
+          if (fieldDef.default === opt.value) {
+            option.selected = true;
+          }
+          input.appendChild(option);
+        });
+      } else if (fieldDef.type === 'input') {
+        input = document.createElement('input');
+        input.type = 'text';
+        input.id = fieldKey;
+        input.placeholder = fieldDef.placeholder || '';
+      } else {
+        input = document.createElement('textarea');
+        input.id = fieldKey;
+        input.placeholder = fieldDef.placeholder || '';
+
+        if (fieldKey === 'task') {
+          input.classList.add('large');
+        }
+      }
+
+      input.addEventListener('input', () => {
+        fieldValues[fieldKey] = input.value;
+        saveToLocalStorage();
+      });
+
+      fieldGroup.appendChild(input);
+
+      // Hints
+      if (fieldDef.hints && fieldDef.hints.length > 0) {
+        const hintsDiv = document.createElement('div');
+        hintsDiv.className = 'field-hints';
+        const hintsList = document.createElement('ul');
+        fieldDef.hints.forEach(hint => {
+          const li = document.createElement('li');
+          li.textContent = hint;
+          hintsList.appendChild(li);
+        });
+        hintsDiv.appendChild(hintsList);
+        fieldGroup.appendChild(hintsDiv);
+      }
+
+      block.appendChild(fieldGroup);
+      container.appendChild(block);
+    }
+
+    // =========================================================================
+    // ICONOS DE CAMPOS
+    // =========================================================================
+    function getFieldIcon(fieldKey) {
+      const icons = {
+        task: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" stroke-width="1.6"/><path d="M8 9h8M8 12h5M8 15h6" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        role: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3" stroke-width="1.6"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        context: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-width="1.6"/></svg>',
+        scope: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke-width="1.6"/></svg>',
+        timeframe: '<svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="2" stroke-width="1.6"/><path d="M9 4v3M15 4v3M7 10h10" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        thinking_depth: '<svg viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z" stroke-width="1.6"/></svg>',
+        methodology_level: '<svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+        primary_sources: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-width="1.6"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        exclusions: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="1.6"/><path d="m15 9-6 6M9 9l6 6" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        confidence_level: '<svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        output_format: '<svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="4" rx="1" stroke-width="1.6"/><rect x="5" y="14" width="9" height="4" rx="1" stroke-width="1.6"/></svg>',
+        additional_notes: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke-width="1.6" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        constraints: '<svg viewBox="0 0 24 24"><path d="M12 4l7 13H5l7-13z" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v4" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="15.5" r="0.8" fill="currentColor"/></svg>',
+        objective: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke-width="1.6"/><path d="M12 5V3M19 12h2M12 21v-2M3 12h2" stroke-width="1.4" stroke-linecap="round"/></svg>'
+      };
+      return icons[fieldKey] || icons.task;
+    }
+
+    // =========================================================================
+    // GENERACIÓN DE PROMPT
+    // =========================================================================
+    function generatePrompt() {
+      if (!currentProfile) return;
+
+      // Recoger valores actuales
+      const config = PROFILES_CONFIG[currentProfile];
+      const values = {};
+
+      config.fields.order.forEach(fieldKey => {
+        const el = document.getElementById(fieldKey);
+        if (el) {
+          values[fieldKey] = el.value.trim();
+        }
+      });
+
+      // Validar
+      const validation = validateProfileFields(currentProfile, values);
+      displayValidationMessages(validation);
+
+      if (!validation.valid) {
+        showMessage('Completa los campos requeridos antes de generar', 'error');
+        return;
+      }
+
+      // Generar prompt
+      const prompt = generatePromptFromProfile(currentProfile, values);
+
+      if (!prompt) {
+        showMessage('Error al generar prompt', 'error');
+        return;
+      }
+
+      // Mostrar en output
+      document.getElementById('outputPrompt').value = prompt;
+
+      // Mensaje de éxito
+      showMessage('Prompt generado correctamente', 'success');
+
+      // Scroll al output
+      document.getElementById('outputPrompt').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }
+
+    // =========================================================================
+    // VALIDACIÓN Y MENSAJES
+    // =========================================================================
+    function displayValidationMessages(validation) {
+      const container = document.getElementById('messageContainer');
+      if (!container) return; // Safety check
+      
+      // Limpiar mensajes previos solo si hay errores/warnings/info
+      if (validation.errors.length === 0 && validation.warnings.length === 0 && validation.info.length === 0) {
+        return;
+      }
+      
+      container.innerHTML = '';
+
+      const allMessages = [
+        ...validation.errors.map(msg => ({ type: 'error', msg })),
+        ...validation.warnings.map(msg => ({ type: 'warning', msg })),
+        ...validation.info.map(msg => ({ type: 'info', msg }))
+      ];
+
+      allMessages.forEach(({ type, msg }) => {
+        const div = document.createElement('div');
+        div.className = `validation-item validation-${type}`;
+
+        const icon = type === 'error' ?
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' :
+          type === 'warning' ?
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M5 19h14a2 2 0 0 0 1.84-2.75L13.84 5a2 2 0 0 0-3.68 0L3.16 16.25A2 2 0 0 0 5 19z"/></svg>' :
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>';
+
+        div.innerHTML = `${icon}<span>${msg}</span>`;
+        container.appendChild(div);
+      });
+    }
+
+    // =========================================================================
+    // MENSAJES TEMPORALES
+    // =========================================================================
+    function showMessage(text, type = 'info') {
+      const container = document.getElementById('messageContainer');
+      if (!container) return; // Safety check
+      
+      container.innerHTML = '';
+
+      const msg = document.createElement('div');
+      msg.className = `message message-${type}`;
+
+      const icons = {
+        success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+        error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+        warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+      };
+
+      msg.innerHTML = `${icons[type]}<span>${text}</span>`;
+      container.appendChild(msg);
+
+      setTimeout(() => {
+        msg.style.opacity = '0';
+        msg.style.transform = 'translateY(-10px)';
+        setTimeout(() => container.innerHTML = '', 300);
+      }, 4000);
+    }
+
+    function clearMessages() {
+      document.getElementById('messageContainer').innerHTML = '';
+    }
+
+    // =========================================================================
+    // COPIAR PROMPT
+    // =========================================================================
+    function copyPrompt() {
+      const output = document.getElementById('outputPrompt');
+      if (!output.value) {
+        showMessage('No hay prompt generado para copiar', 'error');
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(output.value)
+          .then(() => {
+            showMessage('Prompt copiado al portapapeles', 'success');
+
+            // Feedback visual en botón
+            const btn = document.getElementById('copyButton');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copiado';
+            setTimeout(() => {
+              btn.innerHTML = originalHTML;
+            }, 2000);
+          })
+          .catch(() => fallbackCopy(output));
+      } else {
+        fallbackCopy(output);
+      }
+    }
+
+    function fallbackCopy(output) {
+      output.select();
+      try {
+        const success = document.execCommand('copy');
+        if (success) {
+          showMessage('Prompt copiado al portapapeles', 'success');
+        } else {
+          showMessage('No se pudo copiar automáticamente. Selecciona y copia manualmente.', 'error');
+        }
+      } catch (e) {
+        showMessage('Error al copiar. Por favor copia manualmente.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN
+    // =========================================================================
+    function goBack() {
+      document.getElementById('screenForm').classList.remove('visible');
+      document.getElementById('screenForm').classList.add('hidden');
+      document.getElementById('screenProfiles').classList.remove('hidden');
+      document.getElementById('screenProfiles').classList.add('visible');
+
+      currentProfile = null;
+      clearMessages();
+    }
+
+    function clearForm() {
+      if (!confirm('¿Limpiar todos los campos? Esta acción no se puede deshacer.')) {
+        return;
+      }
+
+      const config = PROFILES_CONFIG[currentProfile];
+      if (!config) return;
+
+      config.fields.order.forEach(fieldKey => {
+        const el = document.getElementById(fieldKey);
+        if (el) {
+          el.value = '';
+        }
+      });
+
+      fieldValues = {};
+      document.getElementById('outputPrompt').value = '';
+      // document.getElementById('validationMessages').innerHTML = '';
+      clearMessages();
+      clearFromLocalStorage();
+
+      showMessage('Formulario limpiado', 'info');
+    }
+
+    // =========================================================================
+    // INFO TOOLTIP
+    // =========================================================================
+    function toggleInfo() {
+      const tooltip = document.getElementById('infoTooltip');
+      tooltip.classList.toggle('active');
+    }
+
+    // Cerrar tooltip al hacer click fuera
+    document.addEventListener('click', function(e) {
+      const tooltip = document.getElementById('infoTooltip');
+      const button = document.querySelector('.info-button');
+
+      if (!button.contains(e.target) && !tooltip.contains(e.target)) {
+        tooltip.classList.remove('active');
+      }
+    });
+
+    // =========================================================================
+    // LOCAL STORAGE (persistencia básica)
+    // =========================================================================
+    function saveToLocalStorage() {
+      if (!currentProfile) return;
+
+      try {
+        const data = {
+          profile: currentProfile,
+          values: fieldValues,
+          timestamp: Date.now()
+        };
+        localStorage.setItem('blueprom_current', JSON.stringify(data));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const saved = localStorage.getItem('blueprom_current');
+        if (!saved) return;
+
+        const data = JSON.parse(saved);
+
+        // Solo cargar si es reciente (< 24 horas)
+        const age = Date.now() - data.timestamp;
+        if (age > 24 * 60 * 60 * 1000) {
+          localStorage.removeItem('blueprom_current');
+          return;
+        }
+
+        // No auto-cargar perfil, solo valores si usuario selecciona mismo perfil
+        window.savedData = data;
+      } catch (e) {
+        console.warn('Error al cargar desde localStorage:', e);
+      }
+    }
+
+    function getSavedFieldValue(fieldKey) {
+      if (window.savedData && window.savedData.profile === currentProfile) {
+        return window.savedData.values[fieldKey] || '';
+      }
+      return '';
+    }
+
+    function clearFromLocalStorage() {
+      try {
+        localStorage.removeItem('blueprom_current');
+        window.savedData = null;
+      } catch (e) {
+        console.warn('Error al limpiar localStorage:', e);
+      }
+    }
+  </script>
+</body>
+</html>
